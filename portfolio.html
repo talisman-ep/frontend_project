@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Портфель — CS2 Skin Hunter</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">CS2 Skin Hunter</a>
+      <a class="button header-login" href="profile.html#login">Увійти</a>
+      <nav aria-label="Основна навігація">
+          <a href="index.html">Головна</a>
+          <a href="catalog.html">Каталог</a>
+          <a aria-current="page" href="portfolio.html">Портфель</a>
+          <a href="catalog.html#watchlist">Список спостереження</a>
+          <a href="profile.html">Профіль</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" id="main">
+    <section class="page-intro">
+      <h1>Мій портфель</h1>
+      <p class="muted">Облік ігрових предметів та їхньої вартості.</p>
+    </section>
+    <section aria-label="Загальні показники портфеля" class="summary">
+      <div class="card"><h2>Вкладено</h2><p class="summary-value">$129.00</p></div>
+      <div class="card"><h2>Поточна оцінка</h2><p class="summary-value">$145.78</p></div>
+      <div class="card"><h2>Нереалізований PnL</h2><p class="summary-value positive">+$16.78</p></div>
+    </section>
+    <section class="panel" aria-labelledby="table-title">
+      <h2 id="table-title">Предмети портфеля</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблиця предметів">
+        <table>
+          <caption>Демонстраційні дані, USD, без комісій</caption>
+          <thead><tr><th scope="col">Предмет</th><th scope="col">Кількість</th><th scope="col">Ціна купівлі</th><th scope="col">Ринкова ціна</th><th scope="col">PnL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AK-47 | Redline</th><td>2</td><td>$17.00</td><td>$20.39</td><td class="positive">+$6.78</td></tr>
+            <tr><th scope="row">AWP | Asiimov</th><td>1</td><td>$95.00</td><td>$105.00</td><td class="positive">+$10.00</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row" colspan="4">Загальний PnL</th><td class="positive">+$16.78</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="add-title">
+      <h2 id="add-title">Додати предмет</h2>
+      <form id="portfolio-form" action="portfolio.html" method="get">
+        <div class="form-row">
+          <div class="field"><label for="item-name">Назва</label><select id="item-name" name="item" required><option value="">Оберіть предмет</option><option>AK-47 | Redline</option><option>AWP | Asiimov</option><option>USP-S | Kill Confirmed</option><option>M4A1-S | Printstream</option></select></div>
+          <div class="field"><label for="quantity">Кількість</label><input id="quantity" name="quantity" type="number" min="1" value="1" required></div>
+          <div class="field"><label for="buy-price">Ціна купівлі, $</label><input id="buy-price" name="buyPrice" type="number" min="0.01" step="0.01" required></div>
+          <div class="field"><label for="buy-date">Дата купівлі</label><input id="buy-date" name="date" type="date" required></div>
+        </div>
+        <div class="field"><label for="comment">Примітка</label><textarea id="comment" name="note" rows="3" placeholder="Необов’язково"></textarea></div>
+        <button class="button" type="submit">Додати</button>
+        <button class="button secondary" type="reset">Очистити</button>
+      </form>
+      <p class="note">Поки форма демонструє HTML-валідацію. Додавання до таблиці та перерахунок будуть у ЛР №3.</p>
+    </section>
+    <section class="panel">
+      <h2>Як користуватися портфелем</h2>
+      <ol class="steps"><li>Оберіть предмет із каталогу.</li><li>Вкажіть кількість, дату та ціну купівлі.</li><li>Перегляньте оцінку вартості та PnL.</li></ol>
+    </section>
+  </main>
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CS2 Skin Hunter</span>
+      <a href="index.html#about">Про проєкт</a>
+    </div>
+  </footer>
+  <a class="back-top" href="#top" aria-label="На початок сторінки">↑</a>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог — CS2 Skin Hunter</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти до вмісту</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">CS2 Skin Hunter</a>
+      <a class="button header-login" href="profile.html#login">Увійти</a>
+      <nav aria-label="Основна навігація">
+          <a href="index.html">Головна</a>
+          <a aria-current="page" href="catalog.html">Каталог</a>
+          <a href="portfolio.html">Портфель</a>
+          <a href="catalog.html#watchlist">Список спостереження</a>
+          <a href="profile.html">Профіль</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" id="main">
+    <section class="page-intro">
+      <h1>Каталог предметів</h1>
+      <p class="muted">Переглядай скіни та порівнюй їхні характеристики.</p>
+    </section>
+    <section class="panel category-panel" aria-labelledby="category-title">
+      <h2 id="category-title">Категорії</h2>
+      <figure class="category-map">
+        <img src="images/categories.svg" width="288" height="108" usemap="#category-map" alt="Карта категорій: гвинтівки, снайперські гвинтівки, пістолети">
+        <map name="category-map" id="category-map">
+          <area shape="rect" coords="0,0,95,107" href="#rifles" alt="Гвинтівки">
+          <area shape="rect" coords="96,0,191,107" href="#snipers" alt="Снайперські гвинтівки">
+          <area shape="rect" coords="192,0,287,107" href="#pistols" alt="Пістолети">
+        </map>
+        <figcaption>Натисни на категорію на зображенні.</figcaption>
+      </figure>
+      <ul class="category-list">
+        <li><a href="#rifles">Гвинтівки</a></li>
+        <li><a href="#snipers">Снайперські гвинтівки</a></li>
+        <li><a href="#pistols">Пістолети</a></li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="filters-title">
+      <h2 id="filters-title">Пошук і фільтрація</h2>
+      <form class="filters" action="catalog.html" method="get">
+        <div class="field"><label for="search">Назва предмета</label><input type="search" id="search" name="q" placeholder="Наприклад, Redline"></div>
+        <div class="field"><label for="category">Категорія</label><select id="category" name="category"><option value="all">Усі категорії</option><option value="rifles">Гвинтівки</option><option value="snipers">Снайперські гвинтівки</option><option value="pistols">Пістолети</option></select></div>
+        <div class="field"><label for="max-price">Максимальна ціна, $</label><input id="max-price" name="maxPrice" type="number" min="0" step="0.01" placeholder="100"></div>
+        <button class="button" type="submit">Знайти</button>
+      </form>
+      <p class="note">На цьому етапі форма передає параметри в URL. Фільтрацію реалізуємо у наступній роботі.</p>
+    </section>
+    <section aria-labelledby="items-title">
+      <h2 id="items-title">Предмети</h2>
+      <p class="note">Демонстраційні ціни, не актуальні ринкові котирування.</p>
+      <div class="catalog-groups">
+        <section class="catalog-group" id="rifles">
+          <h3>Гвинтівки</h3>
+          <div class="catalog-grid">
+        <article class="card skin-card" id="ak47-redline" data-category="rifles">
+          <a class="skin-link" href="#ak47-redline">
+            <img class="skin-image" src="images/ak47-redline.svg" alt="Стилізоване зображення AK-47 | Redline">
+            <h3>AK-47 | Redline</h3>
+          </a>
+          <p class="condition">Field-Tested</p>
+          <p class="price">Від $20.39</p>
+          <p class="note">Категорія: гвинтівки</p>
+        </article>
+        <article class="card skin-card" id="m4a1-printstream" data-category="rifles">
+          <a class="skin-link" href="#m4a1-printstream">
+            <img class="skin-image" src="images/m4a1-printstream.svg" alt="Стилізоване зображення M4A1-S | Printstream">
+            <h3>M4A1-S | Printstream</h3>
+          </a>
+          <p class="condition">Field-Tested</p>
+          <p class="price">Від $120.00</p>
+          <p class="note">Категорія: гвинтівки</p>
+        </article>
+          </div>
+        </section>
+        <section class="catalog-group" id="snipers">
+          <h3>Снайперські гвинтівки</h3>
+          <div class="catalog-grid">
+        <article class="card skin-card" id="awp-asiimov" data-category="snipers">
+          <a class="skin-link" href="#awp-asiimov">
+            <img class="skin-image" src="images/awp-asiimov.svg" alt="Стилізоване зображення AWP | Asiimov">
+            <h3>AWP | Asiimov</h3>
+          </a>
+          <p class="condition">Field-Tested</p>
+          <p class="price">Від $105.00</p>
+          <p class="note">Категорія: снайперські гвинтівки</p>
+        </article>
+          </div>
+        </section>
+        <section class="catalog-group" id="pistols">
+          <h3>Пістолети</h3>
+          <div class="catalog-grid">
+        <article class="card skin-card" id="usp-kill-confirmed" data-category="pistols">
+          <a class="skin-link" href="#usp-kill-confirmed">
+            <img class="skin-image" src="images/usp-kill-confirmed.svg" alt="Стилізоване зображення USP-S | Kill Confirmed">
+            <h3>USP-S | Kill Confirmed</h3>
+          </a>
+          <p class="condition">Minimal Wear</p>
+          <p class="price">Від $58.00</p>
+          <p class="note">Категорія: пістолети</p>
+        </article>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="panel" id="watchlist">
+      <h2>Список спостереження</h2>
+      <p class="muted">Збереження обраних предметів буде доступне після реалізації JavaScript та авторизації.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CS2 Skin Hunter</span>
+      <a href="index.html#about">Про проєкт</a>
+    </div>
+  </footer>
+  <a class="back-top" href="#top" aria-label="На початок сторінки">↑</a>
+</body>
+</html>

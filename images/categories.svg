@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="108" viewBox="0 0 288 108">
+  <g font-family="Arial,sans-serif" font-size="10" text-anchor="middle" fill="#eef2f7">
+    <rect x="1" y="1" width="94" height="106" rx="5" fill="#344258" stroke="#f5a623"/>
+    <rect x="97" y="1" width="94" height="106" rx="5" fill="#344258" stroke="#f5a623"/>
+    <rect x="193" y="1" width="94" height="106" rx="5" fill="#344258" stroke="#f5a623"/>
+    <path d="M12 35H36V30H68V37H84V41H58V49H49L45 61H37L40 48H12Z" fill="#d5dce5"/>
+    <path d="M106 39H173V43H183V47H150L145 56H137L141 47H106Z" fill="#d5dce5"/><rect x="127" y="30" width="32" height="7" rx="2" fill="#d5dce5"/>
+    <path d="M213 31H267V43H244L238 62H225L231 43H213Z" fill="#d5dce5"/>
+    <text x="48" y="84">Гвинтівки</text><text x="144" y="79">Снайперські</text><text x="144" y="92">гвинтівки</text><text x="240" y="84">Пістолети</text>
+  </g>
+</svg>
