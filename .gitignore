@@ -27,3 +27,5 @@ Thumbs.db
 
 # Python cache
 __pycache__/
+# Server data
+/server/data/

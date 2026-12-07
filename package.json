@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "npm run build && node server/server.mjs"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,8 @@
   },
   "homepage": "https://github.com/talisman-ep/frontend_project#readme",
   "dependencies": {
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
     "fuse.js": "^7.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
