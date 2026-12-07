@@ -1,0 +1,31 @@
+{
+  "name": "cs2-skin-hunter",
+  "version": "1.0.0",
+  "description": "Вебзастосунок на HTML, CSS та JavaScript. Лабораторні роботи №2–3. Без сторонніх бібліотек.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/talisman-ep/frontend_project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/talisman-ep/frontend_project/issues"
+  },
+  "homepage": "https://github.com/talisman-ep/frontend_project#readme",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  }
+}
