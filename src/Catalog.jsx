@@ -1,7 +1,15 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getItems, getBatchPrices, getLowestPrice, money } from './api.js';
+
+import {
+  getBatchPrices,
+  getLowestPrice,
+  money
+} from './api.js';
+
+import { loadCatalog, findItems } from './search.js';
+
 import categoryImage from '../images/categories.svg';
 
 const PAGE_SIZE = 24;
@@ -36,16 +44,11 @@ const defaultFilters = {
   exterior: ''
 };
 
-function getItemName(item) {
-  if (typeof item === 'string') return item;
-
-  return item.market_hash_name || item.item || item.name;
-}
-
 function SkinCard({ item }) {
   const [imageFailed, setImageFailed] = useState(false);
 
-  const link = 'item.html?item=' + encodeURIComponent(item.name);
+  const link = 'item.html?item=' +
+    encodeURIComponent(item.name);
 
   return (
     <article className="card real-skin-card">
@@ -59,14 +62,16 @@ function SkinCard({ item }) {
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <span className="muted">Зображення недоступне</span>
+            <span className="muted">
+              Зображення недоступне
+            </span>
           )}
         </div>
 
         <h3>{item.name}</h3>
       </a>
 
-      <p className="condition">{item.exterior || ''}</p>
+      <p className="condition">{item.exterior}</p>
 
       <p className="price">
         {item.price !== null
@@ -82,7 +87,7 @@ function SkinCard({ item }) {
 }
 
 function CategoryMap({ onSelect }) {
-  function selectWeapon(event, weapon) {
+  function select(event, weapon) {
     event.preventDefault();
     onSelect(weapon);
   }
@@ -97,7 +102,7 @@ function CategoryMap({ onSelect }) {
           width="288"
           height="108"
           useMap="#category-map"
-          alt="Гвинтівки, снайперські гвинтівки та пістолети"
+          alt="Категорії зброї"
         />
 
         <map name="category-map">
@@ -106,7 +111,7 @@ function CategoryMap({ onSelect }) {
             coords="0,0,95,107"
             href="#catalog-filters"
             alt="AK-47"
-            onClick={event => selectWeapon(event, 'AK-47')}
+            onClick={event => select(event, 'AK-47')}
           />
 
           <area
@@ -114,7 +119,7 @@ function CategoryMap({ onSelect }) {
             coords="96,0,191,107"
             href="#catalog-filters"
             alt="AWP"
-            onClick={event => selectWeapon(event, 'AWP')}
+            onClick={event => select(event, 'AWP')}
           />
 
           <area
@@ -122,7 +127,7 @@ function CategoryMap({ onSelect }) {
             coords="192,0,287,107"
             href="#catalog-filters"
             alt="USP-S"
-            onClick={event => selectWeapon(event, 'USP-S')}
+            onClick={event => select(event, 'USP-S')}
           />
         </map>
 
@@ -132,32 +137,28 @@ function CategoryMap({ onSelect }) {
       </figure>
 
       <ul className="category-list">
-        <li>
-          <a href="#catalog-filters"
-             onClick={event => selectWeapon(event, 'AK-47')}>
-            AK-47
-          </a>
-        </li>
-
-        <li>
-          <a href="#catalog-filters"
-             onClick={event => selectWeapon(event, 'AWP')}>
-            AWP
-          </a>
-        </li>
-
-        <li>
-          <a href="#catalog-filters"
-             onClick={event => selectWeapon(event, 'USP-S')}>
-            USP-S
-          </a>
-        </li>
+        {['AK-47', 'AWP', 'USP-S'].map(weapon => (
+          <li key={weapon}>
+            <a
+              href="#catalog-filters"
+              onClick={event => select(event, weapon)}
+            >
+              {weapon}
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
   );
 }
 
-function CatalogFilters({ filters, setFilters, loading, onSearch, onReset }) {
+function CatalogFilters({
+  filters,
+  setFilters,
+  loading,
+  onSearch,
+  onReset
+}) {
   function changeFilter(event) {
     const { name, value } = event.target;
 
@@ -177,7 +178,10 @@ function CatalogFilters({ filters, setFilters, loading, onSearch, onReset }) {
       <h2>Пошук і фільтрація</h2>
 
       <form onSubmit={handleSubmit}>
-        <fieldset disabled={loading} className="market-fieldset">
+        <fieldset
+          disabled={loading}
+          className="market-fieldset"
+        >
           <div className="real-filters">
             <div className="field">
               <label htmlFor="search">Назва предмета</label>
@@ -188,7 +192,7 @@ function CatalogFilters({ filters, setFilters, loading, onSearch, onReset }) {
                 type="search"
                 value={filters.search}
                 onChange={changeFilter}
-                placeholder="Наприклад, Redline"
+                placeholder="Наприклад, ak redline"
               />
             </div>
 
@@ -201,11 +205,13 @@ function CatalogFilters({ filters, setFilters, loading, onSearch, onReset }) {
                 value={filters.type}
                 onChange={changeFilter}
               >
-                {Object.entries(categories).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
+                {Object.entries(categories).map(
+                  ([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  )
+                )}
               </select>
             </div>
 
@@ -254,6 +260,10 @@ function CatalogFilters({ filters, setFilters, loading, onSearch, onReset }) {
           </button>
         </fieldset>
       </form>
+
+      <p className="note">
+        Пошук підтримує неповні назви та друкарські помилки.
+      </p>
     </section>
   );
 }
@@ -267,11 +277,11 @@ function Catalog() {
   };
 
   const [filters, setFilters] = useState(initialFilters);
-  const [activeFilters, setActiveFilters] = useState(initialFilters);
+
+  const [matches, setMatches] = useState([]);
   const [items, setItems] = useState([]);
 
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -281,114 +291,99 @@ function Catalog() {
   const busy = useRef(false);
   const loadMoreRef = useRef(null);
 
-  async function loadItems(currentFilters, currentPage, append = false) {
+  const hasMore = page * PAGE_SIZE < matches.length;
+
+  async function loadPage(list, pageNumber) {
+    const start = (pageNumber - 1) * PAGE_SIZE;
+
+    const selected = list.slice(start, start + PAGE_SIZE);
+
+    if (selected.length === 0) return;
+
+    const names = selected.map(item => item.name);
+
+    const batch = await getBatchPrices(names);
+
+    if (!batch.data || typeof batch.data !== 'object') {
+      throw new Error('Не вдалося отримати ціни.');
+    }
+
+    const newItems = selected.map(item => {
+      const priceData = batch.data[item.name];
+
+      return {
+        ...item,
+        image: priceData?.icon_url || '',
+        price: getLowestPrice(priceData)
+      };
+    });
+
+    setItems(previous =>
+      pageNumber === 1
+        ? newItems
+        : [...previous, ...newItems]
+    );
+
+    setPage(pageNumber);
+  }
+
+  async function searchCatalog(currentFilters) {
     if (busy.current) return;
 
     busy.current = true;
+
     setLoading(true);
     setError('');
-
-    if (!append) {
-      setItems([]);
-      setHasMore(false);
-    }
+    setItems([]);
+    setMatches([]);
+    setPage(0);
 
     try {
-      const result = await getItems(
-        currentFilters,
-        currentPage,
-        PAGE_SIZE
-      );
+      const catalog = await loadCatalog();
 
-      const list = Array.isArray(result)
-        ? result
-        : result.items || result.data;
+      const found = findItems(catalog, currentFilters);
 
-      if (!Array.isArray(list)) {
-        throw new Error('Некоректна відповідь каталогу.');
-      }
+      setMatches(found);
 
-      const names = [...new Set(
-        list.map(getItemName)
-          .filter(name => typeof name === 'string' && name.length > 0)
-      )];
-
-      if (list.length > 0 && names.length === 0) {
-        throw new Error('Не вдалося отримати назви предметів.');
-      }
-
-      let prices = {};
-
-      if (names.length > 0) {
-        const batch = await getBatchPrices(names);
-
-        prices = batch.data || {};
-
-        if (Array.isArray(batch.results)) {
-          batch.results.forEach(item => {
-            if (item.item) {
-              prices[item.item] = item;
-            }
-          });
-        }
-      }
-
-      const newItems = names.map(name => {
-        const item = list.find(value => getItemName(value) === name);
-        const priceData = prices[name];
-
-        return {
-          name: name,
-          image: priceData?.icon_url || item?.icon_url || '',
-          exterior: item?.exterior || '',
-          price: getLowestPrice(priceData)
-        };
-      });
-
-      setItems(previous => {
-        if (!append) return newItems;
-
-        const existingNames = new Set(
-          previous.map(item => item.name)
-        );
-
-        return [
-          ...previous,
-          ...newItems.filter(item => !existingNames.has(item.name))
-        ];
-      });
-
-      setPage(currentPage);
-      setActiveFilters(currentFilters);
-
-      const total = result.total ?? result.pagination?.total;
-
-      setHasMore(
-        list.length > 0 &&
-        (Number.isFinite(total)
-          ? currentPage * PAGE_SIZE < total
-          : list.length === PAGE_SIZE)
-      );
+      await loadPage(found, 1);
 
     } catch (error) {
-      setError(error.message || 'Не вдалося завантажити каталог.');
+      setError(error.message);
+
     } finally {
       busy.current = false;
       setLoading(false);
     }
   }
 
-  function searchItems() {
-    setMaxPrice('');
-    loadItems(filters, 1);
+  async function loadMore() {
+    if (busy.current || !hasMore) return;
+
+    busy.current = true;
+
+    setLoading(true);
+    setError('');
+
+    try {
+      await loadPage(matches, page + 1);
+
+    } catch (error) {
+      setError(error.message);
+
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
   }
 
   function resetFilters() {
+    if (busy.current) return;
+
     setFilters(defaultFilters);
     setMaxPrice('');
     setSortOrder('');
 
-    loadItems(defaultFilters, 1);
+    searchCatalog(defaultFilters);
   }
 
   function selectWeapon(weapon) {
@@ -402,21 +397,18 @@ function Catalog() {
 
     setFilters(newFilters);
     setMaxPrice('');
-    loadItems(newFilters, 1);
-  }
+    setSortOrder('');
 
-  function loadMore() {
-    if (hasMore && !loading) {
-      loadItems(activeFilters, page + 1, true);
-    }
+    searchCatalog(newFilters);
   }
 
   useEffect(function () {
-    loadItems(initialFilters, 1);
+    searchCatalog(initialFilters);
   }, []);
 
   useEffect(function () {
-    if (!hasMore || loading || error || maxPrice || sortOrder) {
+    if (!hasMore || loading || error ||
+        maxPrice || sortOrder) {
       return;
     }
 
@@ -437,7 +429,9 @@ function Catalog() {
     return function () {
       observer.disconnect();
     };
-  }, [page, hasMore, loading, error, maxPrice, sortOrder]);
+
+  }, [page, hasMore, loading, error,
+      maxPrice, sortOrder, matches]);
 
   const visibleItems = items.filter(item => {
     if (maxPrice === '') return true;
@@ -466,7 +460,7 @@ function Catalog() {
         filters={filters}
         setFilters={setFilters}
         loading={loading}
-        onSearch={searchItems}
+        onSearch={() => searchCatalog(filters)}
         onReset={resetFilters}
       />
 
@@ -475,7 +469,9 @@ function Catalog() {
 
         <div className="price-filters">
           <div className="field">
-            <label htmlFor="max-price">Максимальна ціна, $</label>
+            <label htmlFor="max-price">
+              Максимальна ціна, $
+            </label>
 
             <input
               id="max-price"
@@ -483,22 +479,32 @@ function Catalog() {
               min="0"
               step="0.01"
               value={maxPrice}
-              onChange={event => setMaxPrice(event.target.value)}
+              onChange={event =>
+                setMaxPrice(event.target.value)
+              }
               placeholder="Без обмежень"
             />
           </div>
 
           <div className="field">
-            <label htmlFor="sort-order">Сортування за ціною</label>
+            <label htmlFor="sort-order">
+              Сортування за ціною
+            </label>
 
             <select
               id="sort-order"
               value={sortOrder}
-              onChange={event => setSortOrder(event.target.value)}
+              onChange={event =>
+                setSortOrder(event.target.value)
+              }
             >
               <option value="">За замовчуванням</option>
-              <option value="asc">Від дешевих до дорогих</option>
-              <option value="desc">Від дорогих до дешевих</option>
+              <option value="asc">
+                Від дешевих до дорогих
+              </option>
+              <option value="desc">
+                Від дорогих до дешевих
+              </option>
             </select>
           </div>
         </div>
@@ -508,7 +514,9 @@ function Catalog() {
         <h2>Предмети</h2>
 
         <p className="note" role="status">
-          Завантажено: {items.length}. Показано: {visibleItems.length}.
+          Знайдено: {matches.length}.
+          Завантажено: {items.length}.
+          Показано: {visibleItems.length}.
         </p>
 
         <div className="catalog-grid">
@@ -519,7 +527,7 @@ function Catalog() {
 
         {!loading && !error && visibleItems.length === 0 && (
           <p className="muted">
-            Предметів не знайдено серед завантажених результатів.
+            Предметів не знайдено.
           </p>
         )}
 
@@ -538,7 +546,10 @@ function Catalog() {
 
         <div ref={loadMoreRef} className="load-more">
           {hasMore && !loading && (
-            <button className="button secondary" onClick={loadMore}>
+            <button
+              className="button secondary"
+              onClick={loadMore}
+            >
               Завантажити ще
             </button>
           )}
@@ -548,6 +559,8 @@ function Catalog() {
   );
 }
 
-const root = createRoot(document.getElementById('catalog-root'));
+const root = createRoot(
+  document.getElementById('catalog-root')
+);
 
 root.render(<Catalog />);
