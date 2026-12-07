@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Каталог — CS2 Skin Hunter</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/catalog.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
@@ -45,13 +46,19 @@
     </section>
     <section class="panel" aria-labelledby="filters-title">
       <h2 id="filters-title">Пошук і фільтрація</h2>
-      <form class="filters" action="catalog.html" method="get">
+      <form id="filter-form" class="filters" action="catalog.html" method="get">
         <div class="field"><label for="search">Назва предмета</label><input type="search" id="search" name="q" placeholder="Наприклад, Redline"></div>
         <div class="field"><label for="category">Категорія</label><select id="category" name="category"><option value="all">Усі категорії</option><option value="rifles">Гвинтівки</option><option value="snipers">Снайперські гвинтівки</option><option value="pistols">Пістолети</option></select></div>
         <div class="field"><label for="max-price">Максимальна ціна, $</label><input id="max-price" name="maxPrice" type="number" min="0" step="0.01" placeholder="100"></div>
         <button class="button" type="submit">Знайти</button>
+        <button class="button secondary" type="reset">Скинути</button>
       </form>
-      <p class="note">На цьому етапі форма передає параметри в URL. Фільтрацію реалізуємо у наступній роботі.</p>
+      <div class="sort-controls">
+        <label for="sort-order">Сортування в категоріях</label>
+        <select id="sort-order"><option value="asc">Від дешевих до дорогих</option><option value="desc">Від дорогих до дешевих</option></select>
+        <button id="sort-button" class="button secondary" type="button">Сортувати</button>
+      </div>
+      <p id="filter-result" class="note" role="status"></p>
     </section>
     <section aria-labelledby="items-title">
       <h2 id="items-title">Предмети</h2>
@@ -60,7 +67,7 @@
         <section class="catalog-group" id="rifles">
           <h3>Гвинтівки</h3>
           <div class="catalog-grid">
-        <article class="card skin-card" id="ak47-redline" data-category="rifles">
+        <article class="card skin-card" id="ak47-redline" data-category="rifles" data-price="20.39">
           <a class="skin-link" href="#ak47-redline">
             <img class="skin-image" src="images/ak47-redline.svg" alt="Стилізоване зображення AK-47 | Redline">
             <h3>AK-47 | Redline</h3>
@@ -69,7 +76,7 @@
           <p class="price">Від $20.39</p>
           <p class="note">Категорія: гвинтівки</p>
         </article>
-        <article class="card skin-card" id="m4a1-printstream" data-category="rifles">
+        <article class="card skin-card" id="m4a1-printstream" data-category="rifles" data-price="120">
           <a class="skin-link" href="#m4a1-printstream">
             <img class="skin-image" src="images/m4a1-printstream.svg" alt="Стилізоване зображення M4A1-S | Printstream">
             <h3>M4A1-S | Printstream</h3>
@@ -83,7 +90,7 @@
         <section class="catalog-group" id="snipers">
           <h3>Снайперські гвинтівки</h3>
           <div class="catalog-grid">
-        <article class="card skin-card" id="awp-asiimov" data-category="snipers">
+        <article class="card skin-card" id="awp-asiimov" data-category="snipers" data-price="105">
           <a class="skin-link" href="#awp-asiimov">
             <img class="skin-image" src="images/awp-asiimov.svg" alt="Стилізоване зображення AWP | Asiimov">
             <h3>AWP | Asiimov</h3>
@@ -97,7 +104,7 @@
         <section class="catalog-group" id="pistols">
           <h3>Пістолети</h3>
           <div class="catalog-grid">
-        <article class="card skin-card" id="usp-kill-confirmed" data-category="pistols">
+        <article class="card skin-card" id="usp-kill-confirmed" data-category="pistols" data-price="58">
           <a class="skin-link" href="#usp-kill-confirmed">
             <img class="skin-image" src="images/usp-kill-confirmed.svg" alt="Стилізоване зображення USP-S | Kill Confirmed">
             <h3>USP-S | Kill Confirmed</h3>
@@ -112,7 +119,7 @@
     </section>
     <section class="panel" id="watchlist">
       <h2>Список спостереження</h2>
-      <p class="muted">Збереження обраних предметів буде доступне після реалізації JavaScript та авторизації.</p>
+      <p class="muted">Список спостереження буде доступний у наступних версіях сайту.</p>
     </section>
   </main>
   <footer>

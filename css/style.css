@@ -152,3 +152,11 @@ footer { margin-top: 32px; border-top: 1px solid #344050; color: #aeb9c9; font-s
   .header-login { margin-left: 5px; }
   .panel { padding: 12px; }
 }
+
+/* Лабораторна 3: динамічні елементи. */
+[hidden] { display: none !important; }
+.negative { color: #f87171; font-weight: bold; }
+.sort-controls { margin-top: 16px; }
+.sort-controls select { display: inline-block; width: auto; max-width: 100%; margin: 6px; }
+.remove-button { padding: 5px 10px; font-size: 13px; }
+.item-details { display: block; color: #b0bdcc; font-size: 12px; font-weight: normal; overflow-wrap: anywhere; }
