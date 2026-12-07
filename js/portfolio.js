@@ -1,508 +1,280 @@
-
 import { getBatchPrices, getLowestPrice, money } from '../src/api.js';
 import { loadCatalog, findItems } from '../src/search.js';
+import { api, getAccount } from '../src/clientApi.js';
+import Papa from 'papaparse';
 
-const form = document.getElementById('portfolio-form');
-const tableBody = document.getElementById('portfolio-body');
-const message = document.getElementById('portfolio-message');
-const storageMessage = document.getElementById('storage-message');
-const priceStatus = document.getElementById('price-status');
-
-const searchInput = document.getElementById('item-search');
-const searchResults = document.getElementById('search-results');
-const searchStatus = document.getElementById('search-status');
-
-const dateInput = document.getElementById('buy-date');
-const addButton = document.getElementById('add-item');
-const refreshButton = document.getElementById('refresh-prices');
-
-const storageKey = 'cs2-portfolio';
+const $ = id => document.getElementById(id);
+const form = $('portfolio-form');
+const search = $('item-search');
+const results = $('search-results');
+const status = $('search-status');
+const message = $('portfolio-message');
+const priceStatus = $('price-status');
+const dateInput = $('buy-date');
 const prices = new Map();
-
 let items = [];
 let catalog = [];
 let selectedName = '';
-let catalogReady = false;
-let refreshing = false;
+let editingId = null;
+let ready = false;
+let busy = false;
 let searchTimer;
 
-const oldNames = {
-  'AK-47 | Redline': 'AK-47 | Redline (Field-Tested)',
-  'AWP | Asiimov': 'AWP | Asiimov (Field-Tested)',
-  'USP-S | Kill Confirmed': 'USP-S | Kill Confirmed (Minimal Wear)',
-  'M4A1-S | Printstream': 'M4A1-S | Printstream (Field-Tested)'
-};
-
 function today() {
-  const date = new Date();
-
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${date.getFullYear()}-${month}-${day}`;
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-
 function setDate() {
   dateInput.max = today();
   dateInput.defaultValue = today();
 }
-
 setDate();
 
-try {
-  const saved = JSON.parse(
-    localStorage.getItem(storageKey) || '[]'
-  );
-
-  if (Array.isArray(saved)) {
-    items = saved.filter(item =>
-      item &&
-      typeof item.name === 'string' &&
-      Number.isInteger(item.quantity) &&
-      item.quantity > 0 &&
-      Number.isFinite(item.buyPrice) &&
-      item.buyPrice > 0
-    );
-
-    items = items.map(item => ({
-      ...item,
-      name: Object.hasOwn(oldNames, item.name)
-        ? oldNames[item.name]
-        : item.name
-    }));
-  }
-} catch (error) {
-  storageMessage.textContent = 'Не вдалося прочитати портфель.';
-}
-
-function saveItems() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(items));
-  } catch (error) {
-    storageMessage.textContent = 'Не вдалося зберегти портфель.';
-  }
+function updateButtons() {
+  $('add-item').disabled = busy || !ready || !selectedName;
+  $('refresh-prices').disabled = busy || !ready;
+  $('export-csv').disabled = busy || !ready || !items.length;
+  $('import-csv').disabled = busy || !ready;
+  document.querySelectorAll('.portfolio-action').forEach(button => button.disabled = busy);
 }
 
 function showPnl(element, value) {
-  const rounded = value === null
-    ? null
-    : Math.round(value * 100) / 100;
+  const n = value === null ? null : Math.round(value * 100) / 100;
+  element.textContent = n === null ? '—' : (n > 0 ? '+' : n < 0 ? '-' : '') + money(Math.abs(n));
+  element.classList.toggle('positive', n !== null && n > 0);
+  element.classList.toggle('negative', n !== null && n < 0);
+}
 
-  element.classList.toggle(
-    'positive', rounded !== null && rounded > 0
-  );
-
-  element.classList.toggle(
-    'negative', rounded !== null && rounded < 0
-  );
-
-  element.textContent = rounded === null
-    ? '—'
-    : (rounded > 0 ? '+' : rounded < 0 ? '-' : '') +
-      money(Math.abs(rounded));
+function actionButton(label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button secondary portfolio-action';
+  button.textContent = label;
+  button.addEventListener('click', action);
+  return button;
 }
 
 function renderPortfolio() {
-  tableBody.replaceChildren();
-
-  let totalCost = 0;
-  let totalValue = 0;
-  let missing = 0;
-
-  items.forEach(function (item, index) {
+  const table = $('portfolio-body');
+  table.replaceChildren();
+  let cost = 0, value = 0, missing = 0;
+  for (const item of items) {
     const price = prices.get(item.name) ?? null;
-    const cost = item.buyPrice * item.quantity;
-
-    const value = price === null
-      ? null
-      : price * item.quantity;
-
-    totalCost += cost;
-
-    if (value === null) {
-      missing++;
-    } else {
-      totalValue += value;
-    }
-
-    const row = tableBody.insertRow();
+    const purchase = item.buyPrice * item.quantity;
+    const current = price === null ? null : price * item.quantity;
+    cost += purchase;
+    if (current === null) missing++; else value += current;
+    const row = table.insertRow();
     const name = document.createElement('th');
-    const link = document.createElement('a');
-
     name.scope = 'row';
+    const link = document.createElement('a');
+    link.href = 'item.html?item=' + encodeURIComponent(item.name);
     link.textContent = item.name;
-
-    link.href = 'item.html?item=' +
-      encodeURIComponent(item.name);
-
     name.append(link);
+    const details = document.createElement('small');
+    details.className = 'item-details';
+    details.textContent = [item.date, item.note].filter(Boolean).join(' · ');
+    name.append(details);
     row.append(name);
-
-    if (item.date || item.note) {
-      const details = document.createElement('small');
-
-      details.className = 'item-details';
-
-      details.textContent = [item.date, item.note]
-        .filter(Boolean)
-        .join(' · ');
-
-      name.append(details);
-    }
-
     row.insertCell().textContent = item.quantity;
     row.insertCell().textContent = money(item.buyPrice);
-
-    row.insertCell().textContent = price === null
-      ? '—'
-      : money(price);
-
-    showPnl(
-      row.insertCell(),
-      value === null ? null : value - cost
-    );
-
-    const button = document.createElement('button');
-
-    button.type = 'button';
-    button.className = 'button secondary remove-button';
-    button.textContent = 'Видалити';
-
-    button.addEventListener('click', function () {
-      items.splice(index, 1);
-
-      saveItems();
-      renderPortfolio();
-
-      message.textContent = 'Предмет видалено.';
-    });
-
-    row.insertCell().append(button);
-  });
-
-  if (items.length === 0) {
-    const cell = tableBody.insertRow().insertCell();
-
+    row.insertCell().textContent = price === null ? '—' : money(price);
+    showPnl(row.insertCell(), current === null ? null : current - purchase);
+    const actions = document.createElement('div');
+    actions.className = 'portfolio-actions';
+    actions.append(actionButton('Редагувати', () => editItem(item)), actionButton('Видалити', () => deleteItem(item)));
+    row.insertCell().append(actions);
+  }
+  if (!items.length) {
+    const cell = table.insertRow().insertCell();
     cell.colSpan = 6;
     cell.textContent = 'Портфель порожній.';
   }
-
-  document.getElementById('total-cost').textContent =
-    money(totalCost);
-
-  document.getElementById('total-value').textContent =
-    missing ? '—' : money(totalValue);
-
-  const pnl = missing ? null : totalValue - totalCost;
-
-  showPnl(document.getElementById('total-pnl'), pnl);
-  showPnl(document.getElementById('table-pnl'), pnl);
-
-  if (!refreshing) {
-    priceStatus.textContent = missing
-      ? `Для ${missing} позицій немає ціни. Загальна оцінка недоступна.`
-      : items.length
-        ? 'Ціни отримано з OpenSkin.'
-        : 'Додайте предмети до портфеля.';
-  }
-}
-
-function updateButtons() {
-  addButton.disabled =
-    !catalogReady || refreshing || !selectedName;
-
-  refreshButton.disabled = refreshing;
-}
-
-async function refreshPrices() {
-  if (refreshing) return;
-
-  refreshing = true;
-
+  $('total-cost').textContent = money(cost);
+  $('total-value').textContent = missing ? '—' : money(value);
+  showPnl($('total-pnl'), missing ? null : value - cost);
+  showPnl($('table-pnl'), missing ? null : value - cost);
   updateButtons();
+  return missing;
+}
+
+async function loadPrices() {
+  priceStatus.textContent = 'Оновлення цін...';
   prices.clear();
   renderPortfolio();
-
-  priceStatus.textContent = 'Оновлення цін...';
-
-  let failed = false;
-
+  const names = [...new Set(items.map(item => item.name))];
+  let errorMessage = '';
   try {
-    const names = [...new Set(items.map(item => item.name))];
-
     for (let i = 0; i < names.length; i += 100) {
       const group = names.slice(i, i + 100);
       const batch = await getBatchPrices(group);
-
-      if (!batch.data || typeof batch.data !== 'object') {
-        throw new Error('Некоректна відповідь API.');
-      }
-
+      if (!batch.data || typeof batch.data !== 'object') throw new Error('Некоректна відповідь OpenSkin.');
       group.forEach(name => {
         const data = batch.data[name];
-
-        prices.set(
-          name,
-          getLowestPrice(data?.prices || data)
-        );
+        prices.set(name, getLowestPrice(data?.prices || data));
       });
     }
-
-  } catch (error) {
-    failed = true;
-
-    message.textContent =
-      'Не вдалося оновити всі ціни: ' + error.message;
-
-  } finally {
-    refreshing = false;
-
-    updateButtons();
-    renderPortfolio();
-
-    if (failed) {
-      priceStatus.textContent +=
-        ' Помилка запиту; спробуйте ще раз.';
-    }
-  }
+  } catch (error) { errorMessage = error.message; }
+  const missing = renderPortfolio();
+  priceStatus.textContent = (missing ? `Без ціни: ${missing}. Загальна оцінка недоступна.` : names.length ? 'Ціни отримано з OpenSkin.' : 'Додайте предмети до портфеля.') + (errorMessage ? ' ' + errorMessage : '');
 }
 
-// Пошук та автоматичні підказки
+async function run(action) {
+  if (busy || !ready) return;
+  busy = true;
+  updateButtons();
+  try { await action(); }
+  catch (error) { message.textContent = error.message; }
+  finally { busy = false; updateButtons(); }
+}
+
+async function reload() {
+  items = await api('/portfolio');
+  await loadPrices();
+}
 
 function hideResults() {
-  searchResults.hidden = true;
-  searchResults.replaceChildren();
+  results.hidden = true;
+  results.replaceChildren();
 }
-
-function selectItem(name) {
+function choose(name, focus = true) {
   clearTimeout(searchTimer);
-
   selectedName = name;
-  searchInput.value = name;
-  searchInput.classList.add('selected');
-
+  search.value = name;
+  search.classList.add('selected');
+  status.textContent = '✓ Предмет вибрано';
   hideResults();
-
-  searchStatus.textContent = '✓ Предмет вибрано';
-  searchStatus.classList.add('search-selected');
-
   updateButtons();
-
-  document.getElementById('quantity').focus();
+  if (focus) $('quantity').focus();
 }
-
 function searchItems() {
-  const query = searchInput.value.trim();
-
   hideResults();
-
-  if (query.length < 2) {
-    searchStatus.textContent =
-      'Введіть щонайменше 2 символи.';
-
-    return;
-  }
-
-  const found = findItems(catalog, {
-    search: query
-  });
-
-  if (found.length === 0) {
-    searchStatus.textContent = 'Предметів не знайдено.';
-    return;
-  }
-
-  const visible = found.slice(0, 50);
-
-  visible.forEach(item => {
+  const query = search.value.trim();
+  if (query.length < 2) { status.textContent = 'Введіть щонайменше 2 символи.'; return; }
+  const found = findItems(catalog, { search: query });
+  for (const item of found.slice(0, 50)) {
     const button = document.createElement('button');
-
     button.type = 'button';
     button.className = 'search-option';
     button.textContent = item.name;
-
-    button.addEventListener('click', function () {
-      selectItem(item.name);
-    });
-
-    searchResults.append(button);
-  });
-
-  searchResults.hidden = false;
-
-  searchStatus.textContent = found.length > 50
-    ? `Знайдено: ${found.length}. Показано перші 50 результатів.`
-    : `Знайдено предметів: ${found.length}.`;
+    button.onclick = () => choose(item.name);
+    results.append(button);
+  }
+  results.hidden = !found.length;
+  status.textContent = found.length ? `Знайдено: ${found.length}. Показано: ${Math.min(found.length, 50)}.` : 'Предметів не знайдено.';
 }
-
-searchInput.addEventListener('input', function () {
+search.addEventListener('input', () => {
   selectedName = '';
-
-  searchInput.classList.remove('selected');
-  searchStatus.classList.remove('search-selected');
-
-  updateButtons();
-  hideResults();
-
+  search.classList.remove('selected');
   clearTimeout(searchTimer);
-
-  searchStatus.textContent = 'Пошук...';
-
+  hideResults();
+  status.textContent = 'Пошук...';
+  updateButtons();
   searchTimer = setTimeout(searchItems, 200);
 });
-
-searchInput.addEventListener('focus', function () {
-  if (!selectedName &&
-      searchInput.value.trim().length >= 2 &&
-      searchResults.hidden) {
-
-    clearTimeout(searchTimer);
-    searchItems();
-  }
+search.addEventListener('focus', () => {
+  if (!selectedName && search.value.trim().length >= 2) searchItems();
 });
-
-// Керування результатами з клавіатури
-
-searchInput.addEventListener('keydown', function (event) {
-  if (event.key === 'Escape') {
-    clearTimeout(searchTimer);
-    hideResults();
-  }
-
-  if (event.key === 'ArrowDown' && !searchResults.hidden) {
-    const first = searchResults.querySelector('button');
-
-    if (first) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
-  if (event.key === 'Enter' && !selectedName) {
-    event.preventDefault();
-  }
+search.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { clearTimeout(searchTimer); hideResults(); }
+  if (event.key === 'ArrowDown' && !results.hidden) { event.preventDefault(); results.firstElementChild?.focus(); }
+  if (event.key === 'Enter' && !selectedName) event.preventDefault();
 });
-
-searchResults.addEventListener('keydown', function (event) {
+results.addEventListener('keydown', event => {
   const current = document.activeElement;
-
-  if (event.key === 'ArrowDown') {
-    event.preventDefault();
-    current.nextElementSibling?.focus();
-  }
-
-  if (event.key === 'ArrowUp') {
-    event.preventDefault();
-
-    if (current.previousElementSibling) {
-      current.previousElementSibling.focus();
-    } else {
-      searchInput.focus();
-    }
-  }
-
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    searchInput.focus();
-    hideResults();
-  }
+  if (event.key === 'ArrowDown') { event.preventDefault(); current.nextElementSibling?.focus(); }
+  if (event.key === 'ArrowUp') { event.preventDefault(); (current.previousElementSibling || search).focus(); }
+  if (event.key === 'Escape') { event.preventDefault(); search.focus(); hideResults(); }
 });
 
-async function initSearch() {
-  try {
-    catalog = await loadCatalog();
-
-    catalogReady = true;
-    searchInput.disabled = false;
-
-    searchStatus.textContent =
-      `Доступно предметів: ${catalog.length}. Введіть назву.`;
-
-  } catch (error) {
-    searchStatus.textContent =
-      'Не вдалося завантажити каталог: ' + error.message;
-  }
-
-  updateButtons();
-}
-
-form.addEventListener('reset', function () {
+form.addEventListener('reset', () => {
   clearTimeout(searchTimer);
-
-  selectedName = '';
-
-  hideResults();
-  setDate();
-
-  searchInput.classList.remove('selected');
-  searchStatus.classList.remove('search-selected');
-
-  if (catalogReady) {
-    searchStatus.textContent = 'Введіть назву предмета.';
-  }
-
+  selectedName = ''; editingId = null;
+  hideResults(); setDate(); search.classList.remove('selected');
+  $('add-title').textContent = 'Додати предмет';
+  $('add-item').textContent = 'Додати';
+  status.textContent = 'Введіть назву предмета.';
   updateButtons();
 });
-
-dateInput.addEventListener('focus', function () {
-  dateInput.max = today();
-});
-
-refreshButton.addEventListener('click', refreshPrices);
-
-form.addEventListener('submit', function (event) {
-  event.preventDefault();
-
-  if (!catalogReady || refreshing) return;
-
-  dateInput.max = today();
-
-  const name = selectedName;
-
-  const quantity = Number(
-    document.getElementById('quantity').value
-  );
-
-  const buyPrice = Number(
-    document.getElementById('buy-price').value
-  );
-
-  const date = dateInput.value;
-
-  const note = document.getElementById('comment')
-    .value.trim();
-
-  if (!name || !catalog.some(item => item.name === name)) {
-    message.textContent = 'Оберіть предмет із результатів пошуку.';
-    return;
-  }
-
-  if (!form.checkValidity() ||
-      !Number.isInteger(quantity) ||
-      quantity < 1 || quantity > 10000 ||
-      !Number.isFinite(buyPrice) ||
-      buyPrice < 0.01 || buyPrice > 1000000) {
-
-    message.textContent = 'Перевірте введені дані.';
-    return;
-  }
-
-  items.push({
-    name,
-    quantity,
-    buyPrice,
-    date,
-    note
+function editItem(item) {
+  editingId = item.id;
+  choose(item.name, false);
+  $('quantity').value = item.quantity;
+  $('buy-price').value = item.buyPrice;
+  dateInput.value = item.date;
+  $('comment').value = item.note;
+  $('add-title').textContent = 'Редагувати предмет';
+  $('add-item').textContent = 'Зберегти зміни';
+  form.scrollIntoView({ block: 'center' });
+}
+function deleteItem(item) {
+  if (!confirm('Видалити ' + item.name + '?')) return;
+  run(async () => {
+    await api('/portfolio/' + item.id, 'DELETE');
+    if (editingId === item.id) form.reset();
+    await reload();
+    message.textContent = 'Предмет видалено.';
   });
+}
+dateInput.addEventListener('focus', () => dateInput.max = today());
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  dateInput.max = today();
+  if (!selectedName || !form.reportValidity()) return;
+  const item = { name: selectedName, quantity: Number($('quantity').value), buyPrice: Number($('buy-price').value), date: dateInput.value, note: $('comment').value.trim() };
+  run(async () => {
+    await api(editingId ? '/portfolio/' + editingId : '/portfolio', editingId ? 'PUT' : 'POST', item);
+    form.reset();
+    await reload();
+    message.textContent = 'Предмет збережено.';
+  });
+});
+$('refresh-prices').onclick = () => run(loadPrices);
 
-  saveItems();
-  form.reset();
-
-  message.textContent = 'Предмет додано до портфеля.';
-
-  refreshPrices();
+$('export-csv').onclick = () => {
+  const fields = ['name', 'quantity', 'buyPrice', 'date', 'note'];
+  // Захист від інтерпретації приміток як формул у таблицях.
+  const csv = Papa.unparse({ fields, data: items.map(item => fields.map(field => item[field])) }, { escapeFormulae: true });
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url; link.download = 'portfolio.csv'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('import-csv').addEventListener('change', event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  run(async () => {
+    if (file.size > 200000) throw new Error('CSV має бути не більше 200 КБ.');
+    const parsed = Papa.parse((await file.text()).replace(/^\uFEFF/, ''), { header: true, skipEmptyLines: 'greedy' });
+    const fields = ['name', 'quantity', 'buyPrice', 'date', 'note'];
+    if (parsed.errors.length || !fields.every(field => parsed.meta.fields?.includes(field))) throw new Error('Некоректний CSV. Використайте формат експортованого файлу.');
+    const rows = parsed.data.map(item => ({ name: item.name, quantity: Number(item.quantity), buyPrice: Number(item.buyPrice), date: item.date, note: item.note || '' }));
+    const result = await api('/portfolio/import', 'POST', { items: rows });
+    await reload();
+    message.textContent = `Імпортовано позицій: ${result.count}.`;
+  });
 });
 
-renderPortfolio();
-initSearch();
-refreshPrices();
+async function init() {
+  try {
+    const user = await getAccount();
+    if (!user) {
+      $('account-status').textContent = 'Для доступу до портфеля увійдіть у свій акаунт.';
+      const link = document.createElement('a');
+      link.href = 'profile.html#login'; link.textContent = ' Увійти →';
+      $('account-status').append(link);
+      return;
+    }
+    $('account-status').textContent = 'Портфель користувача: ' + user.username;
+    $('private-portfolio').hidden = false;
+    catalog = await loadCatalog();
+    ready = true;
+    search.disabled = false;
+    status.textContent = `Доступно предметів: ${catalog.length}. Введіть назву.`;
+    const requested = new URLSearchParams(location.search).get('item');
+    if (requested && catalog.some(item => item.name === requested)) choose(requested, false);
+    await run(reload);
+  } catch (error) { $('account-status').textContent = error.message; }
+}
+init();

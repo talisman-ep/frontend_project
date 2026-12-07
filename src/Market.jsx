@@ -335,6 +335,13 @@ function Market() {
             prices={prices}
           />
 
+          <section className="panel lab6-item-actions">
+            <h2>Дії з предметом</h2>
+            <a className="button" href={'portfolio.html?item=' + encodeURIComponent(data.item) + '#add-title'}>Додати до портфеля</a>{' '}
+            <a className="button secondary" href={'community.html#/watchlist?item=' + encodeURIComponent(data.item)}>До Watchlist</a>{' '}
+            <a className="button secondary" href={'community.html#/comments?item=' + encodeURIComponent(data.item)}>Коментарі</a>
+          </section>
+
           <PriceTable prices={prices} />
 
           <MarketMetrics data={data} />

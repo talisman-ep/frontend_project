@@ -1,0 +1,12 @@
+.community-nav, .item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.community-nav a.active { color: #f5a623; border-color: #f5a623; }
+.comment-entry { border-bottom: 1px solid #344050; padding: 12px 0; overflow-wrap: anywhere; }
+.comment-entry p { white-space: pre-wrap; }
+.comment-entry:last-child { border-bottom: 0; }
+.community-search { margin-bottom: 18px; }
+.community-search input { width: 100%; }

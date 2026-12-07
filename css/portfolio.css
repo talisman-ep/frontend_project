@@ -1,8 +1,3 @@
-
-.autocomplete {
-  position: relative;
-}
-
 .search-results {
   margin-top: 5px;
   max-height: 300px;
@@ -10,9 +5,7 @@
   background: #1b2533;
   border: 1px solid #526175;
   border-radius: 6px;
-  scrollbar-color: #526175 #1b2533;
 }
-
 .search-option {
   display: block;
   width: 100%;
@@ -27,40 +20,11 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-
-.search-option:last-child {
-  border-bottom: none;
-}
-
-.search-option:hover,
-.search-option:focus-visible {
-  background: #2c3b4e;
-  color: #f5a623;
-  outline-offset: -2px;
-}
-
-.search-selected {
-  color: #65d997;
-}
-
-#item-search {
-  padding: 12px;
-}
-
-#item-search.selected {
-  border-color: #65d997;
-}
-
-#refresh-prices {
-  margin-bottom: 8px;
-}
-
-@media (max-width: 540px) {
-  .search-results {
-    max-height: 240px;
-  }
-
-  .search-option {
-    padding: 10px;
-  }
-}
+.search-option:last-child { border-bottom: none; }
+.search-option:hover, .search-option:focus-visible { background: #2c3b4e; color: #f5a623; }
+#item-search.selected, .search-selected { border-color: #65d997; color: #65d997; }
+#refresh-prices, #export-csv { margin-bottom: 8px; }
+#import-csv { margin: 8px 0; }
+.portfolio-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+[hidden] { display: none !important; }
+@media (max-width: 540px) { .search-results { max-height: 240px; } }

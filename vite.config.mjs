@@ -13,7 +13,6 @@ export default defineConfig({
       }
     }
   },
-
   build: {
     rollupOptions: {
       input: {
@@ -21,7 +20,8 @@ export default defineConfig({
         catalog: resolve('catalog.html'),
         portfolio: resolve('portfolio.html'),
         profile: resolve('profile.html'),
-        item: resolve('item.html')
+        item: resolve('item.html'),
+        community: resolve('community.html')
       }
     }
   }
