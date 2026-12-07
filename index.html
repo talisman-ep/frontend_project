@@ -1,132 +1,89 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Головна — CS2 Skin Hunter</title>
+  <title>CS2 Skin Hunter — Аналітика ринку скінів</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/catalog.css">
+  <link rel="stylesheet" href="css/home.css">
   <script type="module" src="js/home.js"></script>
 </head>
-<body id="top">
+<body class="home-page" id="top">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
-
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">CS2 Skin Hunter</a>
-      <a class="button header-login" href="profile.html#login">Увійти</a>
-
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>SKIN<span class="brand-accent">HUNTER</span><small>CS2 MARKET</small></span>
+      </a>
       <nav aria-label="Основна навігація">
         <a aria-current="page" href="index.html">Головна</a>
         <a href="catalog.html">Каталог</a>
         <a href="portfolio.html">Портфель</a>
-        <a href="catalog.html#watchlist">Список спостереження</a>
+        <a href="community.html#/watchlist">Watchlist</a>
         <a href="profile.html">Профіль</a>
       </nav>
+      <a class="button header-login" href="profile.html#login">Увійти</a>
     </div>
   </header>
-
   <main class="container" id="main">
-    <section class="hero">
-      <p class="eyebrow">АНАЛІТИКА РИНКУ CS2</p>
-      <h1>Аналізуй ринок скінів CS2</h1>
-
-      <p class="muted">
-        Порівнюй ціни на торговельних майданчиках
-        і керуй власним портфелем.
-      </p>
-
-      <form class="search-form" action="catalog.html"
-            method="get" role="search">
-
-        <label class="sr-only" for="home-search">
-          Назва предмета
-        </label>
-
-        <input id="home-search" name="q" type="search"
-               placeholder="Введіть назву предмета...">
-
-        <button class="button" type="submit">Пошук</button>
-      </form>
-    </section>
-
-    <section aria-labelledby="popular-title">
-      <div class="section-heading">
-        <h2 id="popular-title">Рекомендовані предмети</h2>
-        <a class="text-link more" href="catalog.html">
-          Усі предмети →
-        </a>
+    <section class="premium-hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">COUNTER-STRIKE 2 / MARKET INTELLIGENCE</p>
+        <h1 id="hero-title">Знайди свою наступну <span>вигідну угоду.</span></h1>
+        <p class="hero-description">Порівнюй ціни на торговельних майданчиках, аналізуй ринок і керуй власним портфелем.</p>
+        <form class="premium-search" action="catalog.html" method="get" role="search">
+          <label class="sr-only" for="home-search">Назва предмета</label>
+          <input id="home-search" name="q" type="search" placeholder="AK-47, Dragon Lore..." required>
+          <button class="button" type="submit">Знайти →</button>
+        </form>
+        <a class="text-link" href="catalog.html">Переглянути весь каталог →</a>
       </div>
-
-      <div class="home-cards" id="featured-items"></div>
-
-      <p class="note" id="home-status" role="status">
-        Завантаження цін...
-      </p>
-
-      <p class="note">
-        Джерело: OpenSkin API. Ціни без урахування комісій.
-      </p>
+      <a class="hero-skin" id="hero-link" href="item.html?item=AWP%20%7C%20Dragon%20Lore%20(Factory%20New)">
+        <span class="hero-tag">ІКОНА COUNTER-STRIKE</span>
+        <div class="hero-image" id="hero-image"><span class="muted">Завантаження зображення...</span></div>
+        <div class="hero-skin-info">
+          <div><h2>AWP | Dragon Lore</h2><p class="muted">Factory New</p></div>
+          <div class="hero-price"><small>Найнижча ціна</small><strong id="hero-price">—</strong></div>
+        </div>
+      </a>
     </section>
-
-    <section id="about" aria-labelledby="about-title">
-      <h2 id="about-title">Можливості сервісу</h2>
-
-      <div class="home-cards">
-        <article class="card feature">
-          <span aria-hidden="true" class="feature-icon">↗</span>
-          <h3><a href="catalog.html">Порівняння цін</a></h3>
-
-          <p>
-            Огляд цін предметів на різних торговельних
-            майданчиках.
-          </p>
-        </article>
-
-        <article class="card feature">
-          <span aria-hidden="true" class="feature-icon">▤</span>
-          <h3><a href="portfolio.html">Персональний портфель</a></h3>
-
-          <p>
-            Облік придбаних предметів та оцінка їхньої вартості.
-          </p>
-        </article>
-
-        <article class="card feature">
-          <span aria-hidden="true" class="feature-icon">☆</span>
-
-          <h3>
-            <a href="catalog.html#watchlist">
-              Список спостереження
-            </a>
-          </h3>
-
-          <p>Відстеження цін обраних ігрових предметів.</p>
-        </article>
+    <section class="market-stats" aria-label="Можливості ринку">
+      <div><strong>38K+</strong><span>Ігрових предметів</span></div>
+      <div><strong>5</strong><span>Джерел ринкових цін</span></div>
+      <div><strong class="live-label" id="market-live">API</strong><span id="market-live-note">Дані OpenSkin</span></div>
+    </section>
+    <section class="premium-section" aria-labelledby="popular-title">
+      <div class="premium-heading">
+        <div><p class="eyebrow">MARKET PICKS</p><h2 id="popular-title">Рекомендовані предмети</h2></div>
+        <a class="text-link" href="catalog.html">Усі предмети →</a>
+      </div>
+      <div class="premium-grid" id="featured-items"></div>
+      <p class="note" id="home-status" role="status">Завантаження цін...</p>
+      <p class="note">Джерело: OpenSkin API. Ціни в USD без урахування комісій.</p>
+    </section>
+    <section class="premium-section" id="about" aria-labelledby="about-title">
+      <div class="premium-heading"><div><p class="eyebrow">YOUR MARKET TOOLKIT</p><h2 id="about-title">Усе для аналізу ринку</h2></div></div>
+      <div class="premium-grid">
+        <a class="premium-feature" href="catalog.html"><span aria-hidden="true">↗</span><h3>Порівняння цін</h3><p>Знаходь доступні пропозиції на різних майданчиках.</p><small>Відкрити каталог →</small></a>
+        <a class="premium-feature" href="portfolio.html"><span aria-hidden="true">▤</span><h3>Персональний портфель</h3><p>Обліковуй предмети та відстежуй нереалізований PnL.</p><small>Мій портфель →</small></a>
+        <a class="premium-feature" href="community.html#/watchlist"><span aria-hidden="true">☆</span><h3>Watchlist</h3><p>Зберігай цікаві предмети та перевіряй їхні ціни.</p><small>Список спостереження →</small></a>
       </div>
     </section>
-
-    <section class="panel video-panel" aria-labelledby="video-title">
-      <div class="video-preview" aria-hidden="true">▶</div>
-
-      <h2 id="video-title">Відеоогляд сервісу</h2>
-
-      <p class="muted">
-        Тут буде відео про пошук предметів,
-        порівняння цін і роботу з портфелем.
-      </p>
+    <section class="premium-video" aria-labelledby="video-title">
+      <span class="video-symbol" aria-hidden="true">▶</span>
+      <div><p class="eyebrow">QUICK GUIDE</p><h2 id="video-title">Відеоогляд сервісу</h2><p class="muted">Відео про роботу із сервісом буде додано після запису демонстрації.</p></div>
     </section>
   </main>
-
   <footer>
     <div class="container footer-inner">
       <span>© 2026 CS2 Skin Hunter</span>
-      <a href="index.html#about">Про проєкт</a>
+      <div><a href="index.html#about">Про проєкт</a><a href="/docs/">Документація API</a></div>
     </div>
   </footer>
-
-  <a class="back-top" href="#top"
-     aria-label="На початок сторінки">↑</a>
+  <a class="back-top" href="#top" aria-label="На початок сторінки">↑</a>
 </body>
 </html>
