@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Портфель — CS2 Skin Hunter</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/portfolio.css">
   <script type="module" src="js/portfolio.js"></script>
 </head>
 <body id="top">
@@ -35,32 +36,36 @@
     <section class="summary" aria-label="Загальні показники портфеля">
       <div class="card">
         <h2>Вкладено</h2>
-        <p class="summary-value" id="total-cost">$129.00</p>
+        <p class="summary-value" id="total-cost">$0.00</p>
       </div>
 
       <div class="card">
         <h2>Поточна оцінка</h2>
-        <p class="summary-value" id="total-value">$145.78</p>
+        <p class="summary-value" id="total-value">—</p>
       </div>
 
       <div class="card">
         <h2>Нереалізований PnL</h2>
-        <p class="summary-value positive" id="total-pnl">+$16.78</p>
+        <p class="summary-value" id="total-pnl">—</p>
       </div>
     </section>
 
     <section class="panel" aria-labelledby="table-title">
-      <div class="section-heading">
-        <h2 id="table-title">Предмети портфеля</h2>
-        <a class="text-link more" href="item.html">
-          Перевірити ринкові ціни →
-        </a>
-      </div>
+      <h2 id="table-title">Предмети портфеля</h2>
+
+      <button class="button secondary" id="refresh-prices"
+              type="button">
+        Оновити ціни
+      </button>
+
+      <p class="note" id="price-status" role="status"></p>
 
       <div class="table-scroll" tabindex="0" role="region"
            aria-label="Таблиця предметів">
         <table>
-          <caption>Демонстраційні дані, USD, без комісій</caption>
+          <caption>
+            Найнижчі доступні ціни OpenSkin, USD, без комісій
+          </caption>
 
           <thead>
             <tr>
@@ -73,30 +78,12 @@
             </tr>
           </thead>
 
-          <tbody id="portfolio-body">
-            <tr>
-              <th scope="row">AK-47 | Redline</th>
-              <td>2</td>
-              <td>$17.00</td>
-              <td>$20.39</td>
-              <td class="positive">+$6.78</td>
-              <td>—</td>
-            </tr>
-
-            <tr>
-              <th scope="row">AWP | Asiimov</th>
-              <td>1</td>
-              <td>$95.00</td>
-              <td>$105.00</td>
-              <td class="positive">+$10.00</td>
-              <td>—</td>
-            </tr>
-          </tbody>
+          <tbody id="portfolio-body"></tbody>
 
           <tfoot>
             <tr>
               <th scope="row" colspan="4">Загальний PnL</th>
-              <td id="table-pnl" class="positive">+$16.78</td>
+              <td id="table-pnl">—</td>
               <td></td>
             </tr>
           </tfoot>
@@ -107,33 +94,49 @@
     <section class="panel" aria-labelledby="add-title">
       <h2 id="add-title">Додати предмет</h2>
 
-      <form id="portfolio-form" action="portfolio.html" method="get">
-        <div class="form-row">
-          <div class="field">
-            <label for="item-name">Назва</label>
-            <select id="item-name" name="item" required>
-              <option value="">Оберіть предмет</option>
-              <option>AK-47 | Redline</option>
-              <option>AWP | Asiimov</option>
-              <option>USP-S | Kill Confirmed</option>
-              <option>M4A1-S | Printstream</option>
-            </select>
+      <form id="portfolio-form">
+        <div class="field">
+          <label for="item-search">Назва предмета</label>
+
+          <div class="autocomplete">
+            <input id="item-search"
+                   type="search"
+                   placeholder="Наприклад, dragon lore"
+                   autocomplete="off"
+                   aria-describedby="search-status"
+                   required disabled>
+
+            <div id="search-results"
+                 class="search-results"
+                 role="group"
+                 aria-label="Результати пошуку"
+                 hidden>
+            </div>
           </div>
 
+          <p id="search-status" class="note" role="status">
+            Завантаження каталогу...
+          </p>
+        </div>
+
+        <div class="form-row">
           <div class="field">
             <label for="quantity">Кількість</label>
+
             <input id="quantity" name="quantity" type="number"
                    min="1" max="10000" step="1" value="1" required>
           </div>
 
           <div class="field">
-            <label for="buy-price">Ціна купівлі, $</label>
+            <label for="buy-price">Ціна купівлі за одиницю, $</label>
+
             <input id="buy-price" name="buyPrice" type="number"
                    min="0.01" max="1000000" step="0.01" required>
           </div>
 
           <div class="field">
             <label for="buy-date">Дата купівлі</label>
+
             <input id="buy-date" name="date" type="date"
                    min="2013-08-14" required>
           </div>
@@ -141,12 +144,19 @@
 
         <div class="field">
           <label for="comment">Примітка</label>
+
           <textarea id="comment" name="note" rows="3"
                     placeholder="Необов’язково"></textarea>
         </div>
 
-        <button class="button" type="submit">Додати</button>
-        <button class="button secondary" type="reset">Очистити</button>
+        <button class="button" id="add-item"
+                type="submit" disabled>
+          Додати
+        </button>
+
+        <button class="button secondary" type="reset">
+          Очистити
+        </button>
       </form>
 
       <p id="portfolio-message" class="note" role="status">
@@ -160,7 +170,7 @@
       <h2>Як користуватися портфелем</h2>
 
       <ol class="steps">
-        <li>Оберіть предмет із каталогу.</li>
+        <li>Введіть назву та виберіть предмет із результатів пошуку.</li>
         <li>Вкажіть кількість, дату та ціну купівлі.</li>
         <li>Перегляньте оцінку вартості та PnL.</li>
       </ol>
@@ -174,6 +184,7 @@
     </div>
   </footer>
 
-  <a class="back-top" href="#top" aria-label="На початок сторінки">↑</a>
+  <a class="back-top" href="#top"
+     aria-label="На початок сторінки">↑</a>
 </body>
 </html>
