@@ -8,75 +8,71 @@
   <link rel="stylesheet" href="css/portfolio.css">
   <script type="module" src="js/portfolio.js"></script>
 </head>
-<body id="top">
+<body class="portfolio-page" id="top">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">CS2 Skin Hunter</a>
-      <a class="button header-login" href="profile.html#login">Увійти</a>
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>SKIN<span class="brand-accent">HUNTER</span><small>CS2 MARKET</small></span>
+      </a>
       <nav aria-label="Основна навігація">
         <a href="index.html">Головна</a>
         <a href="catalog.html">Каталог</a>
         <a aria-current="page" href="portfolio.html">Портфель</a>
-        <a href="catalog.html#watchlist">Список спостереження</a>
+        <a href="community.html#/watchlist">Watchlist</a>
         <a href="profile.html">Профіль</a>
       </nav>
+      <a class="button header-login" href="profile.html#login">Увійти</a>
     </div>
   </header>
   <main class="container" id="main">
-    <section class="page-intro">
-      <h1>Мій портфель</h1>
-      <p class="muted">Облік ігрових предметів та їхньої вартості.</p>
+    <section class="portfolio-intro">
+      <div><p class="eyebrow">COUNTER-STRIKE 2 / PORTFOLIO ANALYTICS</p>
+        <h1>Твій <span>портфель.</span></h1>
+        <p class="muted">Контролюй вартість та ефективність своїх позицій.</p></div>
+      <button id="open-position" class="button" type="button" disabled hidden>+ Додати предмет</button>
     </section>
     <p id="account-status" class="note" role="status">Перевірка акаунта...</p>
     <div id="private-portfolio" hidden>
-    <section class="summary" aria-label="Загальні показники портфеля">
-      <div class="card">
-        <h2>Вкладено</h2>
-        <p class="summary-value" id="total-cost">$0.00</p>
-      </div>
-      <div class="card">
-        <h2>Поточна оцінка</h2>
-        <p class="summary-value" id="total-value">—</p>
-      </div>
-      <div class="card">
-        <h2>Нереалізований PnL</h2>
-        <p class="summary-value" id="total-pnl">—</p>
-      </div>
-    </section>
-    <section class="panel" aria-labelledby="table-title">
-      <h2 id="table-title">Предмети портфеля</h2>
-      <button class="button secondary" id="refresh-prices" type="button">Оновити ціни</button>
-      <button class="button secondary" id="export-csv" type="button">Експорт CSV</button>
-      <label for="import-csv" class="note">Імпорт CSV (додає записи)</label>
-      <input id="import-csv" type="file" accept=".csv,text/csv">
-      <p class="note" id="price-status" role="status"></p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблиця предметів">
-        <table>
-          <caption>Найнижчі доступні ціни OpenSkin, USD, без комісій</caption>
-          <thead>
-            <tr>
-              <th scope="col">Предмет</th>
-              <th scope="col">Кількість</th>
-              <th scope="col">Ціна купівлі</th>
-              <th scope="col">Ринкова ціна</th>
-              <th scope="col">PnL</th>
-              <th scope="col">Дія</th>
-            </tr>
-          </thead>
-          <tbody id="portfolio-body"></tbody>
-          <tfoot>
-            <tr>
-              <th scope="row" colspan="4">Загальний PnL</th>
-              <td id="table-pnl">—</td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </section>
-    <section class="panel" aria-labelledby="add-title">
-      <h2 id="add-title">Додати предмет</h2>
+      <section class="portfolio-metrics" aria-label="Загальні показники портфеля">
+        <article class="metric"><span class="metric-icon" aria-hidden="true">▤</span><h2>Поточна вартість</h2><p id="total-value">—</p></article>
+        <article class="metric"><span class="metric-icon" aria-hidden="true">$</span><h2>Вкладено</h2><p id="total-cost">—</p></article>
+        <article class="metric"><span class="metric-icon" aria-hidden="true">↗</span><h2>Нереалізований PnL</h2><p id="total-pnl">—</p></article>
+        <article class="metric"><span class="metric-icon" aria-hidden="true">%</span><h2>ROI</h2><p id="total-roi">—</p></article>
+      </section>
+      <section class="analytics-grid" aria-label="Аналітика портфеля">
+        <article class="analytics-panel"><h2>Структура портфеля</h2><p class="note" id="allocation-status">Розподіл за ринковою вартістю</p>
+          <div class="allocation-layout"><div id="allocation-chart" class="allocation-chart" aria-hidden="true"><div><strong id="total-units">0</strong><small>предметів</small></div></div><ul id="allocation-legend" class="allocation-legend"></ul></div>
+        </article>
+        <article class="analytics-panel"><h2>Прибутковість позицій</h2><p class="note">До 5 позицій з найбільшим абсолютним ROI</p><div id="return-chart" class="return-chart"></div></article>
+      </section>
+      <section class="positions-panel" aria-labelledby="table-title">
+        <div class="positions-heading"><div><p class="eyebrow">MY COLLECTION</p><h2 id="table-title">Позиції портфеля</h2><p class="note" id="position-count"></p></div>
+          <div class="portfolio-toolbar">
+            <button class="button secondary" id="refresh-prices" type="button">↻ Оновити ціни</button>
+            <button class="button secondary" id="import-button" type="button">↑ Імпорт CSV</button>
+            <input id="import-csv" type="file" accept=".csv,text/csv" hidden>
+            <button class="button secondary" id="export-csv" type="button">↓ Експорт CSV</button>
+          </div></div>
+        <p class="note" id="price-status" role="status"></p>
+        <p class="note" id="portfolio-message" role="status">Дані зберігаються у вашому акаунті.</p>
+        <div class="position-controls">
+          <label class="sr-only" for="position-search">Пошук у портфелі</label><input id="position-search" type="search" placeholder="Пошук у портфелі...">
+          <div class="view-controls" role="group" aria-label="Вигляд портфеля"><button type="button" class="button secondary" id="view-table" aria-pressed="true">☰ Таблиця</button><button type="button" class="button secondary" id="view-cards" aria-pressed="false">▦ Картки</button></div>
+        </div>
+        <div id="table-view" class="table-scroll" tabindex="0" role="region" aria-label="Таблиця предметів">
+          <table><caption>Ціни за одиницю, USD, без комісій</caption><thead><tr><th scope="col">Предмет</th><th scope="col">К-сть</th><th scope="col">Купівля</th><th scope="col">Ринок</th><th scope="col">PnL</th><th scope="col">ROI</th><th scope="col">Дії</th></tr></thead><tbody id="portfolio-body"></tbody><tfoot><tr><th scope="row" colspan="4">Загальний PnL (весь портфель)</th><td id="table-pnl">—</td><td colspan="2"></td></tr></tfoot></table>
+        </div>
+        <div id="cards-view" class="position-cards" hidden></div>
+        <p class="note">Оцінка за найнижчими доступними цінами OpenSkin, без комісій. Імпорт CSV додає записи, а не замінює їх.</p>
+      </section>
+      <dialog id="position-drawer" aria-labelledby="add-title">
+        <div class="drawer-header"><div><p class="eyebrow">PORTFOLIO / POSITION</p><h2 id="add-title">Додати предмет</h2></div><button class="button secondary" id="close-position" type="button" aria-label="Закрити">×</button></div>
+        <div class="drawer-content">
       <form id="portfolio-form">
         <div class="field">
           <label for="item-search">Пошук предмета</label>
@@ -103,25 +99,18 @@
           <textarea id="comment" name="note" rows="3" maxlength="500" placeholder="Необов’язково"></textarea>
         </div>
         <button class="button" id="add-item" type="submit" disabled>Додати</button>
-        <button class="button secondary" type="reset">Очистити</button>
+        <button class="button secondary" id="cancel-position" type="button">Скасувати</button>
       </form>
-      <p id="portfolio-message" class="note" role="status">Дані зберігаються у вашому акаунті.</p>
-      <p id="storage-message" class="note" role="status"></p>
-    </section>
-    <section class="panel">
-      <h2>Як користуватися портфелем</h2>
-      <ol class="steps">
-        <li>Знайдіть предмет і виберіть його якість.</li>
-        <li>Вкажіть кількість, дату та ціну купівлі.</li>
-        <li>Перегляньте оцінку вартості та PnL.</li>
-      </ol>
-    </section>
+          <p id="drawer-message" class="note" role="status"></p>
+        </div>
+      </dialog>
+      <details class="portfolio-help"><summary>Як користуватися портфелем</summary><ol class="steps"><li>Знайдіть предмет і виберіть його якість.</li><li>Вкажіть кількість, дату та ціну купівлі.</li><li>Перегляньте оцінку вартості та PnL.</li></ol></details>
     </div>
   </main>
   <footer>
     <div class="container footer-inner">
       <span>© 2026 CS2 Skin Hunter</span>
-      <a href="index.html#about">Про проєкт</a>
+      <div><a href="index.html#about">Про проєкт</a><a href="/docs/">Документація API</a></div>
     </div>
   </footer>
   <a class="back-top" href="#top" aria-label="На початок сторінки">↑</a>

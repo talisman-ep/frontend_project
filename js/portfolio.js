@@ -12,6 +12,10 @@ const message = $('portfolio-message');
 const priceStatus = $('price-status');
 const dateInput = $('buy-date');
 const prices = new Map();
+const images = new Map();
+const drawer = $('position-drawer');
+const meta = new Map();
+let view = 'table';
 let items = [];
 let catalog = [];
 let selectedName = '';
@@ -35,6 +39,10 @@ function updateButtons() {
   $('refresh-prices').disabled = busy || !ready;
   $('export-csv').disabled = busy || !ready || !items.length;
   $('import-csv').disabled = busy || !ready;
+  $('import-button').disabled = busy || !ready;
+  $('open-position').disabled = busy || !ready;
+  $('close-position').disabled = busy;
+  $('cancel-position').disabled = busy;
   document.querySelectorAll('.portfolio-action').forEach(button => button.disabled = busy);
 }
 
@@ -54,49 +62,173 @@ function actionButton(label, action) {
   return button;
 }
 
-function renderPortfolio() {
-  const table = $('portfolio-body');
-  table.replaceChildren();
-  let cost = 0, value = 0, missing = 0;
-  for (const item of items) {
-    const price = prices.get(item.name) ?? null;
-    const purchase = item.buyPrice * item.quantity;
-    const current = price === null ? null : price * item.quantity;
-    cost += purchase;
-    if (current === null) missing++; else value += current;
-    const row = table.insertRow();
-    const name = document.createElement('th');
-    name.scope = 'row';
-    const link = document.createElement('a');
-    link.href = 'item.html?item=' + encodeURIComponent(item.name);
-    link.textContent = item.name;
-    name.append(link);
-    const details = document.createElement('small');
-    details.className = 'item-details';
-    details.textContent = [item.date, item.note].filter(Boolean).join(' · ');
-    name.append(details);
-    row.append(name);
-    row.insertCell().textContent = item.quantity;
-    row.insertCell().textContent = money(item.buyPrice);
-    row.insertCell().textContent = price === null ? '—' : money(price);
-    showPnl(row.insertCell(), current === null ? null : current - purchase);
-    const actions = document.createElement('div');
-    actions.className = 'portfolio-actions';
-    actions.append(actionButton('Редагувати', () => editItem(item)), actionButton('Видалити', () => deleteItem(item)));
-    row.insertCell().append(actions);
-  }
-  if (!items.length) {
-    const cell = table.insertRow().insertCell();
-    cell.colSpan = 6;
-    cell.textContent = 'Портфель порожній.';
-  }
+// Показники та діаграми розраховуються з усіх позицій, незалежно від пошуку.
+const typeLabels = { weapon: 'Зброя', knife: 'Ножі', gloves: 'Рукавички', case: 'Кейси', sticker: 'Наліпки', agent: 'Агенти', music_kit: 'Музичні набори', patch: 'Нашивки', graffiti: 'Графіті', key: 'Ключі', other: 'Інше' };
+const chartColors = ['#ffab40', '#5e98d9', '#a78bfa', '#65d997', '#e87943', '#d32ce6', '#94a3b8', '#38bdf8', '#f472b6', '#e4ae39', '#8298ad'];
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+function showRoi(node, value) {
+  node.textContent = value === null ? '—' : (value > 0 ? '+' : '') + value.toFixed(2) + '%';
+  node.classList.toggle('positive', value !== null && value > 0);
+  node.classList.toggle('negative', value !== null && value < 0);
+}
+function positionStats(item) {
+  const price = prices.get(item.name) ?? null;
+  const cost = item.buyPrice * item.quantity;
+  const value = price === null ? null : price * item.quantity;
+  const pnl = value === null ? null : value - cost;
+  return { item, price, cost, value, pnl, roi: pnl === null || !cost ? null : pnl / cost * 100 };
+}
+function renderAnalytics(rows) {
+  const cost = rows.reduce((sum, r) => sum + r.cost, 0);
+  const value = rows.reduce((sum, r) => sum + (r.value ?? 0), 0);
+  const missing = rows.filter(r => r.value === null).length;
+  const units = rows.reduce((sum, r) => sum + r.item.quantity, 0);
   $('total-cost').textContent = money(cost);
   $('total-value').textContent = missing ? '—' : money(value);
   showPnl($('total-pnl'), missing ? null : value - cost);
   showPnl($('table-pnl'), missing ? null : value - cost);
-  updateButtons();
+  showRoi($('total-roi'), missing || !cost ? null : (value - cost) / cost * 100);
+  $('total-units').textContent = units;
+  const groups = new Map();
+  for (const r of rows) {
+    if (r.value === null) continue;
+    const type = typeLabels[meta.get(r.item.name)?.type] || 'Інше';
+    groups.set(type, (groups.get(type) || 0) + r.value);
+  }
+  const legend = $('allocation-legend');
+  legend.replaceChildren();
+  let offset = 0;
+  const segments = [];
+  if (value > 0) {
+    [...groups].sort((a,b) => b[1] - a[1]).forEach(([type, amount], i) => {
+      const color = chartColors[i % chartColors.length];
+      const percent = amount / value * 100;
+      segments.push(`${color} ${offset}% ${Math.min(100, offset + percent)}%`);
+      offset += percent;
+      const li = element('li');
+      const dot = element('span', 'legend-dot');
+      dot.style.background = color;
+      li.append(dot, element('span', 'legend-label', type), element('strong', '', percent.toFixed(1) + '%'));
+      li.title = money(amount);
+      legend.append(li);
+    });
+  } else legend.append(element('li', 'note', rows.length ? 'Ціни недоступні.' : 'Додайте першу позицію.'));
+  $('allocation-chart').style.background = segments.length ? `conic-gradient(${segments.join(', ')})` : '#303746';
+  $('allocation-status').textContent = missing ? `За відомими цінами · ${rows.length - missing}/${rows.length} позицій` : 'Розподіл за ринковою вартістю';
+  const returns = $('return-chart');
+  returns.replaceChildren();
+  const ranked = rows.filter(r => r.roi !== null).sort((a,b) => Math.abs(b.roi) - Math.abs(a.roi)).slice(0,5);
+  const max = Math.max(1, ...ranked.map(r => Math.abs(r.roi)));
+  for (const r of ranked) {
+    const line = element('div', 'return-row');
+    const heading = element('div', 'return-heading');
+    const label = element('span', '', r.item.name);
+    label.title = r.item.name;
+    const roi = element('strong'); showRoi(roi, r.roi);
+    heading.append(label, roi);
+    const track = element('div', 'return-track');
+    const bar = element('span', r.roi < 0 ? 'return-loss' : 'return-gain');
+    bar.style.width = Math.abs(r.roi) / max * 100 + '%';
+    track.append(bar); line.append(heading, track); returns.append(line);
+  }
+  if (!ranked.length) returns.append(element('p', 'note', 'Недостатньо даних для діаграми.'));
   return missing;
 }
+function itemImage(item) {
+  const box = element('div', 'position-image');
+  const url = images.get(item.name);
+  if (url) {
+    const img = element('img');
+    img.alt = ''; img.loading = 'lazy'; img.src = url;
+    img.onerror = () => { img.remove(); box.textContent = '—'; };
+    box.append(img);
+  } else box.textContent = '—';
+  return box;
+}
+function itemLink(item) {
+  const link = element('a', 'position-name', item.name);
+  link.href = 'item.html?item=' + encodeURIComponent(item.name);
+  return link;
+}
+function positionActions(item) {
+  const actions = element('div', 'portfolio-actions');
+  actions.append(actionButton('Редагувати', () => editItem(item)), actionButton('Видалити', () => deleteItem(item)));
+  return actions;
+}
+function renderPositions(rows = items.map(positionStats)) {
+  const table = $('portfolio-body');
+  const cards = $('cards-view');
+  table.replaceChildren(); cards.replaceChildren();
+  const query = $('position-search').value.trim().toLowerCase();
+  const visible = rows.filter(r => r.item.name.toLowerCase().includes(query));
+  $('position-count').textContent = `Показано ${visible.length} із ${items.length} позицій`;
+  $('table-view').hidden = view !== 'table';
+  cards.hidden = view !== 'cards';
+  $('view-table').setAttribute('aria-pressed', String(view === 'table'));
+  $('view-cards').setAttribute('aria-pressed', String(view === 'cards'));
+  for (const r of visible) {
+    const item = r.item;
+    const details = element('small', 'item-details', [item.date, item.note].filter(Boolean).join(' · '));
+    if (view === 'table') {
+      const row = table.insertRow();
+      const name = element('th'); name.scope = 'row';
+      const wrap = element('div', 'position-identity');
+      const text = element('div'); text.append(itemLink(item), details);
+      wrap.append(itemImage(item), text); name.append(wrap); row.append(name);
+      row.insertCell().textContent = item.quantity;
+      row.insertCell().textContent = money(item.buyPrice);
+      row.insertCell().textContent = r.price === null ? '—' : money(r.price);
+      showPnl(row.insertCell(), r.pnl); showRoi(row.insertCell(), r.roi);
+      row.insertCell().append(positionActions(item));
+    } else {
+      const card = element('article', 'position-card');
+      card.append(itemImage(item), itemLink(item), details);
+      const list = element('dl', 'position-data');
+      for (const [label, value] of [['Кількість', item.quantity], ['Купівля / шт.', money(item.buyPrice)], ['Ринок / шт.', r.price === null ? '—' : money(r.price)], ['Вартість', r.value === null ? '—' : money(r.value)]]) {
+        list.append(element('dt', '', label), element('dd', '', value));
+      }
+      const pnl = element('strong'); showPnl(pnl, r.pnl);
+      const roi = element('strong'); showRoi(roi, r.roi);
+      const strip = element('div', 'card-pnl'); strip.append(pnl, roi);
+      card.append(list, strip, positionActions(item)); cards.append(card);
+    }
+  }
+  if (!visible.length) {
+    const text = items.length ? 'Нічого не знайдено.' : 'Портфель порожній. Додайте свій перший предмет.';
+    if (view === 'table') { const cell = table.insertRow().insertCell(); cell.colSpan = 7; cell.textContent = text; }
+    else cards.append(element('p', 'note', text));
+  }
+  updateButtons();
+}
+function renderPortfolio() {
+  const rows = items.map(positionStats);
+  const missing = renderAnalytics(rows);
+  renderPositions(rows);
+  return missing;
+}
+$('position-search').addEventListener('input', () => renderPositions());
+$('view-table').onclick = () => { view = 'table'; renderPositions(); };
+$('view-cards').onclick = () => { view = 'cards'; renderPositions(); };
+$('import-button').onclick = () => $('import-csv').click();
+
+function openDrawer() {
+  $('drawer-message').textContent = '';
+  if (!drawer.open) drawer.showModal();
+}
+function closeDrawer() {
+  if (busy) return;
+  drawer.close(); form.reset();
+}
+$('open-position').onclick = () => { form.reset(); openDrawer(); search.focus(); };
+$('close-position').onclick = closeDrawer;
+$('cancel-position').onclick = closeDrawer;
+drawer.addEventListener('cancel', event => { event.preventDefault(); closeDrawer(); });
 
 async function loadPrices() {
   priceStatus.textContent = 'Оновлення цін...';
@@ -112,6 +244,7 @@ async function loadPrices() {
       group.forEach(name => {
         const data = batch.data[name];
         prices.set(name, getLowestPrice(data?.prices || data));
+        if (typeof data?.icon_url === 'string' && /^https?:\/\//i.test(data.icon_url)) images.set(name, data.icon_url);
       });
     }
   } catch (error) { errorMessage = error.message; }
@@ -124,7 +257,7 @@ async function run(action) {
   busy = true;
   updateButtons();
   try { await action(); }
-  catch (error) { message.textContent = error.message; }
+  catch (error) { message.textContent = error.message; if (drawer.open) $('drawer-message').textContent = error.message; }
   finally { busy = false; updateButtons(); }
 }
 
@@ -205,7 +338,8 @@ function editItem(item) {
   $('comment').value = item.note;
   $('add-title').textContent = 'Редагувати предмет';
   $('add-item').textContent = 'Зберегти зміни';
-  form.scrollIntoView({ block: 'center' });
+  openDrawer();
+  $('quantity').focus();
 }
 function deleteItem(item) {
   if (!confirm('Видалити ' + item.name + '?')) return;
@@ -225,6 +359,7 @@ form.addEventListener('submit', event => {
   run(async () => {
     await api(editingId ? '/portfolio/' + editingId : '/portfolio', editingId ? 'PUT' : 'POST', item);
     form.reset();
+    drawer.close();
     await reload();
     message.textContent = 'Предмет збережено.';
   });
@@ -269,12 +404,14 @@ async function init() {
     $('account-status').textContent = 'Портфель користувача: ' + user.username;
     $('private-portfolio').hidden = false;
     catalog = await loadCatalog();
+    catalog.forEach(item => meta.set(item.name, item));
     ready = true;
+    $('open-position').hidden = false;
     search.disabled = false;
     status.textContent = `Доступно предметів: ${catalog.length}. Введіть назву.`;
     const requested = new URLSearchParams(location.search).get('item');
-    if (requested && catalog.some(item => item.name === requested)) choose(requested, false);
     await run(reload);
+    if (requested && meta.has(requested)) { choose(requested, false); openDrawer(); $('quantity').focus(); }
   } catch (error) { $('account-status').textContent = error.message; }
 }
 init();

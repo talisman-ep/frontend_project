@@ -7,22 +7,28 @@
   <title>Деталі предмета — CS2 Skin Hunter</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/market.css">
+  <link rel="stylesheet" href="css/market-premium.css">
 </head>
-<body id="top">
+<body class="market-page" id="top">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">CS2 Skin Hunter</a>
-      <a class="button header-login" href="profile.html#login">Увійти</a>
-
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>SKIN<span class="brand-accent">HUNTER</span><small>CS2 MARKET</small></span>
+      </a>
       <nav aria-label="Основна навігація">
         <a href="index.html">Головна</a>
-        <a href="catalog.html">Каталог</a>
+        <a aria-current="page" href="catalog.html">Каталог</a>
         <a href="portfolio.html">Портфель</a>
-        <a href="catalog.html#watchlist">Список спостереження</a>
+        <a href="community.html#/watchlist">Watchlist</a>
         <a href="profile.html">Профіль</a>
       </nav>
+      <a class="button header-login" href="profile.html#login">Увійти</a>
     </div>
   </header>
 
@@ -50,7 +56,7 @@
   <footer>
     <div class="container footer-inner">
       <span>© 2026 CS2 Skin Hunter</span>
-      <a href="index.html#about">Про проєкт</a>
+      <div><a href="index.html#about">Про проєкт</a><a href="/docs/">Документація API</a></div>
     </div>
   </footer>
 
