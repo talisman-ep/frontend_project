@@ -5,55 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Профіль — CS2 Skin Hunter</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account-premium.css">
 </head>
-<body id="top">
+<body class="account-page" id="top">
   <a class="skip-link" href="#main">Перейти до вмісту</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html">CS2 Skin Hunter</a>
-      <a class="button header-login" href="profile.html#login">Увійти</a>
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>SKIN<span class="brand-accent">HUNTER</span><small>CS2 MARKET</small></span>
+      </a>
       <nav aria-label="Основна навігація">
-          <a href="index.html">Головна</a>
-          <a href="catalog.html">Каталог</a>
-          <a href="portfolio.html">Портфель</a>
-          <a href="catalog.html#watchlist">Список спостереження</a>
-          <a aria-current="page" href="profile.html">Профіль</a>
+        <a href="index.html">Головна</a>
+        <a href="catalog.html">Каталог</a>
+        <a href="portfolio.html">Портфель</a>
+        <a href="community.html#/watchlist">Watchlist</a>
+        <a aria-current="page" href="profile.html">Профіль</a>
       </nav>
+      <a class="button header-login" href="profile.html#login">Увійти</a>
     </div>
   </header>
-  <main class="container" id="main">
-    <section class="page-intro">
-      <h1>Профіль користувача</h1>
-      <p class="muted">Увійди або створи обліковий запис для роботи з портфелем.</p>
-    </section>
-    <div class="auth-layout">
-      <section class="panel" id="login">
-        <h2>Вхід</h2>
-        <form aria-describedby="auth-note">
-          <div class="field"><label for="login-email">Електронна пошта</label><input id="login-email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="login-password">Пароль</label><input id="login-password" type="password" autocomplete="current-password" required></div>
-          <label class="check"><input type="checkbox"> Запам’ятати мене</label>
-          <button class="button" type="submit" disabled>Увійти</button>
-        </form>
-      </section>
-      <section class="panel" id="register">
-        <h2>Реєстрація</h2>
-        <form aria-describedby="auth-note">
-          <div class="field"><label for="register-name">Ім’я користувача</label><input id="register-name" type="text" autocomplete="username" required></div>
-          <div class="field"><label for="register-email">Електронна пошта</label><input id="register-email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="register-password">Пароль</label><input id="register-password" type="password" minlength="8" autocomplete="new-password" required></div>
-          <label class="check"><input type="checkbox" required> Погоджуюсь із правилами сервісу</label>
-          <button class="button" type="submit" disabled>Зареєструватися</button>
-        </form>
-      </section>
-    </div>
-    <p class="note" id="auth-note">Це статичний макет форм. Кнопки авторизації вимкнені, дані не надсилаються на сервер.</p>
-    <section class="panel"><h2>Можливості облікового запису</h2><ul class="category-list"><li>Збереження персонального портфеля.</li><li>Створення списку спостереження.</li><li>Коментування предметів.</li></ul></section>
-  </main>
+  <main class="container" id="main"><section class="panel"><h1>Профіль користувача</h1><p>Для входу та реєстрації запустіть сервер через npm start.</p></section></main>
   <footer>
     <div class="container footer-inner">
       <span>© 2026 CS2 Skin Hunter</span>
-      <a href="index.html#about">Про проєкт</a>
+      <div><a href="index.html#about">Про проєкт</a><a href="/docs/">Документація API</a></div>
     </div>
   </footer>
   <a class="back-top" href="#top" aria-label="На початок сторінки">↑</a>
